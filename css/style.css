@@ -1,0 +1,449 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(ellipse at center, #0a1628 0%, #000510 100%);
+    min-height: 100vh;
+    overflow: hidden;
+    color: #ffffff;
+}
+
+.container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+}
+
+.header {
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    z-index: 100;
+}
+
+.title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.title-icon {
+    font-size: 32px;
+    color: #00d4ff;
+    animation: float 3s ease-in-out infinite;
+}
+
+.title-text {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    background: linear-gradient(135deg, #00d4ff, #00ff88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.title-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 300;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.controls {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    z-index: 100;
+    display: flex;
+    gap: 16px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.control-group label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+}
+
+.control-group select {
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    min-width: 180px;
+    transition: all 0.3s ease;
+}
+
+.control-group select:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(0, 212, 255, 0.5);
+}
+
+.control-group select:focus {
+    outline: none;
+    border-color: #00d4ff;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+}
+
+.control-group select option {
+    background: #0a1628;
+    color: #ffffff;
+}
+
+.globe-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+#globe {
+    cursor: grab;
+}
+
+#globe:active {
+    cursor: grabbing;
+}
+
+#globe .ocean {
+    fill: url(#oceanGradient);
+    stroke: rgba(0, 212, 255, 0.3);
+    stroke-width: 1;
+}
+
+#globe .graticule {
+    fill: none;
+    stroke: rgba(0, 212, 255, 0.1);
+    stroke-width: 0.5;
+}
+
+#globe .land {
+    fill: #1a3a5c;
+    stroke: rgba(0, 212, 255, 0.4);
+    stroke-width: 0.5;
+    transition: fill 0.3s ease;
+}
+
+#globe .land:hover {
+    fill: #234a6c;
+}
+
+#globe .atmosphere {
+    fill: url(#atmosphereGradient);
+    pointer-events: none;
+}
+
+#globe .route {
+    fill: none;
+    stroke: #ff6b35;
+    stroke-opacity: 0.6;
+    stroke-linecap: round;
+    transition: all 0.3s ease;
+}
+
+#globe .route:hover {
+    stroke-opacity: 1;
+    stroke-width: 3 !important;
+    filter: drop-shadow(0 0 8px #ff6b35);
+}
+
+#globe .route.highlighted {
+    stroke: #00ff88;
+    stroke-opacity: 0.9;
+}
+
+#globe .airport {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#globe .airport circle {
+    fill: #00d4ff;
+    stroke: #ffffff;
+    stroke-width: 0;
+    transition: all 0.3s ease;
+}
+
+#globe .airport:hover circle {
+    fill: #00ff88;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 10px #00ff88);
+}
+
+#globe .airport.highlighted circle {
+    fill: #ff6b35;
+    filter: drop-shadow(0 0 12px #ff6b35);
+}
+
+#globe .airport text {
+    fill: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    text-anchor: middle;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#globe .airport:hover text {
+    opacity: 1;
+}
+
+.tooltip {
+    position: absolute;
+    padding: 16px 20px;
+    background: rgba(10, 22, 40, 0.95);
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(0, 212, 255, 0.1);
+    min-width: 220px;
+    z-index: 1000;
+}
+
+.tooltip.visible {
+    opacity: 1;
+}
+
+.tooltip-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tooltip-iata {
+    font-size: 20px;
+    font-weight: 700;
+    color: #00d4ff;
+}
+
+.tooltip-city {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.tooltip-country {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.tooltip-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tooltip-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.tooltip-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.tooltip-value.highlight {
+    color: #00ff88;
+    font-size: 18px;
+}
+
+.tooltip-value.route-color {
+    color: #ff6b35;
+}
+
+.loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+}
+
+.loading.hidden {
+    display: none;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(0, 212, 255, 0.2);
+    border-top-color: #00d4ff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 1px;
+}
+
+.legend {
+    position: absolute;
+    bottom: 60px;
+    left: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 18px;
+    background: rgba(10, 22, 40, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.legend-airport {
+    background: #00d4ff;
+    box-shadow: 0 0 8px #00d4ff;
+}
+
+.legend-route-thin {
+    width: 20px;
+    height: 2px;
+    border-radius: 1px;
+    background: #ff6b35;
+    opacity: 0.4;
+}
+
+.legend-route-thick {
+    width: 20px;
+    height: 4px;
+    border-radius: 2px;
+    background: #ff6b35;
+    opacity: 0.9;
+}
+
+.legend-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.legend-stats {
+    gap: 4px;
+}
+
+.stats-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.stats-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #00d4ff;
+}
+
+.footer {
+    position: absolute;
+    bottom: 20px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+}
+
+.footer-text {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.footer-divider {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 768px) {
+    .header {
+        top: 10px;
+        left: 15px;
+    }
+    
+    .title-text {
+        font-size: 18px;
+    }
+    
+    .title-sub {
+        display: none;
+    }
+    
+    .controls {
+        top: 70px;
+        left: 15px;
+        right: 15px;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .control-group select {
+        width: 100%;
+    }
+    
+    .legend {
+        bottom: 50px;
+        left: 15px;
+        right: 15px;
+        justify-content: center;
+    }
+    
+    .footer {
+        right: 15px;
+        bottom: 10px;
+    }
+}
